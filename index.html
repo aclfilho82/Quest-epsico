@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Psicologia Completo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .progress-container {
+            background: #e0e0e0;
+            height: 12px;
+            width: 100%;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #00c853, #64dd17);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .question-container {
+            padding: 30px;
+            min-height: 500px;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .question-number {
+            background: #3498db;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+        
+        .options-container {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            font-size: 1.1rem;
+        }
+        
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #bbdefb;
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+        
+        .option.correct {
+            background: #e8f5e9;
+            border-color: #4caf50;
+        }
+        
+        .option.incorrect {
+            background: #ffebee;
+            border-color: #f44336;
+        }
+        
+        .option-letter {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            min-width: 30px;
+            border-radius: 50%;
+            background: #3498db;
+            color: white;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        
+        .feedback-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #3498db;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .feedback-title {
+            display: flex;
+            align-items: center;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        
+        .feedback-title.correct {
+            color: #2ecc71;
+        }
+        
+        .feedback-title.incorrect {
+            color: #e74c3c;
+        }
+        
+        .feedback-icon {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .feedback-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #333;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .nav-button {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+            display: flex;
+            align-items: center;
+        }
+        
+        .nav-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.6);
+        }
+        
+        .nav-button:active {
+            transform: translateY(1px);
+        }
+        
+        .nav-button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-container {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+        }
+        
+        .result-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .score {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #3498db;
+            margin: 20px 0;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+        
+        .score-text {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            color: #333;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+        
+        .restart-button {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+            margin: 10px;
+        }
+        
+        .restart-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.6);
+        }
+        
+        .theme-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .theme-tag {
+            background: #e3f2fd;
+            color: #3498db;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .score-bar {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            gap: 10px;
+        }
+        
+        .score-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            flex: 1;
+            max-width: 200px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+        
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .score-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .pdf-button {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+            margin: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .pdf-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.6);
+        }
+        
+        .pdf-button i {
+            margin-right: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .option {
+                padding: 12px 15px;
+                font-size: 1rem;
+            }
+            
+            .feedback-text {
+                font-size: 1rem;
+            }
+            
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .nav-button {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .score-bar {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .score-item {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .restart-button, .pdf-button {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-brain"></i> Quiz de Psicologia Completo</h1>
+            <p>Questões Sobre Psicologia</p>
+        </header>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        
+        <div class="question-container" id="question-container">
+            <div class="question-header">
+                <div class="question-number">Pergunta <span id="current-question">1</span>/<span id="total-questions">66</span></div>
+                <div class="question-theme" id="question-theme">Funções Psíquicas</div>
+            </div>
+            
+            <div class="question-text" id="question-text"></div>
+            
+            <div class="options-container" id="options-container"></div>
+            
+            <div class="feedback-container" id="feedback-container" style="display: none;">
+                <div class="feedback-title" id="feedback-title">
+                    <i class="feedback-icon" id="feedback-icon"></i>
+                    <span id="feedback-title-text"></span>
+                </div>
+                <div class="feedback-text" id="feedback-text"></div>
+            </div>
+            
+            <div class="navigation-buttons">
+                <button class="nav-button" id="prev-button" disabled>
+                    <i class="fas fa-arrow-left"></i> Anterior
+                </button>
+                <button class="nav-button" id="next-button" disabled>
+                    Próxima <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="result-container" id="result-container">
+            <h2 class="result-title">Quiz Concluído!</h2>
+            <div class="score" id="final-score">0</div>
+            
+            <div class="score-bar">
+                <div class="score-item">
+                    <div class="score-value" id="correct-answers">0</div>
+                    <div class="score-label">Respostas Corretas</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" id="incorrect-answers">0</div>
+                    <div class="score-label">Respostas Incorretas</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" id="percentage">0%</div>
+                    <div class="score-label">Percentual de Acertos</div>
+                </div>
+            </div>
+            
+            <p class="score-text" id="score-text"></p>
+            
+            <div class="button-group">
+                <button class="restart-button" id="restart-button">
+                    <i class="fas fa-redo"></i> Refazer Quiz
+                </button>
+                <button class="pdf-button" id="download-pdf">
+                    <i class="fas fa-file-pdf"></i> Baixar Relatório em PDF
+                </button>
+            </div>
+            
+            <div class="theme-tags">
+                <span class="theme-tag">Funções Psíquicas</span>
+                <span class="theme-tag">Documentos Psicológicos</span>
+                <span class="theme-tag">Código de Ética</span>
+                <span class="theme-tag">Psicodiagnóstico</span>
+                <span class="theme-tag">Psicopatologia</span>
+                <span class="theme-tag">Psicanálise</span>
+                <span class="theme-tag">Piaget</span>
+                <span class="theme-tag">Atendimento em Saúde</span>
+                <span class="theme-tag">Neuropsicologia</span>
+                <span class="theme-tag">Terapias Cognitivas</span>
+                <span class="theme-tag">Simulado</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Banco de perguntas com 66 questões
+        const originalQuestions = [
+            // Funções Psíquicas
+            {
+                theme: "Funções Psíquicas",
+                question: "Durante uma avaliação neuropsicológica, um paciente de 65 anos apresenta dificuldades para reconhecer faces familiares após um AVC. Qual função psíquica está principalmente comprometida?",
+                options: [
+                    "Memória episódica para eventos autobiográficos",
+                    "Percepção visual e reconhecimento de padrões complexos",
+                    "Atenção sustentada e concentração",
+                    "Linguagem expressiva e compreensão verbal",
+                    "Funções executivas e planejamento"
+                ],
+                answer: 1,
+                explanation: "A prosopagnosia (dificuldade de reconhecer faces) está relacionada ao comprometimento da percepção visual complexa, especificamente na área fusiforme do cérebro. Esta condição afeta a capacidade de processar e interpretar estímulos visuais complexos como faces, mantendo outras funções cognitivas relativamente preservadas."
+            },
+            {
+                theme: "Funções Psíquicas",
+                question: "Um estudante universitário procura ajuda relatando que consegue ler textos, mas não consegue compreender ou reter as informações lidas. Qual função cognitiva está principalmente comprometida?",
+                options: [
+                    "Percepção visual básica para reconhecimento de letras",
+                    "Memória de trabalho e processamento da informação",
+                    "Atenção seletiva para focar no material de estudo",
+                    "Linguagem receptiva e decodificação fonológica",
+                    "Funções executivas de organização e planejamento"
+                ],
+                answer: 1,
+                explanation: "A capacidade de ler sem compreender ou reter informações indica comprometimento da memória de trabalho, responsável por manter e manipular informações temporariamente durante tarefas cognitivas complexas como a compreensão de textos. Esta função é essencial para integrar informações e formar uma representação coerente do conteúdo lido."
+            },
+            {
+                theme: "Funções Psíquicas",
+                question: "Um paciente após traumatismo craniano consegue tocar músicas conhecidas perfeitamente, mas não consegue aprender novas peças musicais. Qual tipo de memória está preservado e qual está comprometido?",
+                options: [
+                    "Memória declarativa preservada, memória procedural comprometida",
+                    "Memória procedural preservada, memória declarativa comprometida",
+                    "Memória de longo prazo preservada, memória de curto prazo comprometida",
+                    "Memória semântica preservada, memória episódica comprometida",
+                    "Memória implícita preservada, memória explícita comprometida"
+                ],
+                answer: 1,
+                explanation: "A memória procedural (habilidades motoras automatizadas) está preservada, permitindo tocar músicas já aprendidas. A memória declarativa (aprendizagem consciente de novas informações) está comprometida, impedindo a aquisição de novas peças musicais que requerem aprendizagem explícita."
+            },
+            
+            // Documentos Psicológicos
+            {
+                theme: "Documentos Psicológicos",
+                question: "Uma psicóloga recebe uma solicitação judicial para elaborar um documento sobre a capacidade de uma pessoa idosa para gerir seus bens. Considerando a finalidade pericial, qual documento deve ser elaborado?",
+                options: [
+                    "Relatório psicológico descritivo das sessões realizadas",
+                    "Atestado psicológico confirmando a capacidade mental",
+                    "Laudo psicológico com conclusão sobre a capacidade civil",
+                    "Parecer técnico sobre as condições de moradia",
+                    "Declaração de comparecimento às consultas"
+                ],
+                answer: 2,
+                explanation: "Para fins periciais e determinação de capacidade civil, é necessário elaborar um laudo psicológico, que é um documento conclusivo baseado em avaliação técnica. O laudo deve conter metodologia utilizada, resultados obtidos e conclusão fundamentada sobre a capacidade da pessoa para gerir seus bens e tomar decisões."
+            },
+            {
+                theme: "Documentos Psicológicos",
+                question: "Um psicólogo organizacional precisa documentar uma avaliação psicológica para seleção de funcionários. Qual documento é mais apropriado para esta finalidade?",
+                options: [
+                    "Laudo psicológico com diagnóstico completo do candidato",
+                    "Parecer psicológico sobre adequação ao perfil da vaga",
+                    "Relatório detalhado da história pessoal do candidato",
+                    "Atestado de sanidade mental para o trabalho",
+                    "Declaração de comparecimento à avaliação"
+                ],
+                answer: 1,
+                explanation: "Para seleção de pessoal, o documento adequado é o parecer psicológico, que apresenta uma análise técnica sobre a adequação do candidato ao perfil da vaga, sem revelar aspectos íntimos ou diagnósticos. O parecer deve focar nas competências e características relevantes para a função específica."
+            },
+            {
+                theme: "Documentos Psicológicos",
+                question: "Um psicólogo escolar precisa comunicar à equipe pedagógica sobre as necessidades especiais de um aluno, sem violar o sigilo. Qual documento é mais apropriado?",
+                options: [
+                    "Laudo completo com todos os diagnósticos do aluno",
+                    "Relatório psicológico com orientações pedagógicas específicas",
+                    "Atestado médico solicitando adaptações curriculares",
+                    "Parecer técnico sobre capacidade intelectual geral",
+                    "Declaração de comparecimento às avaliações"
+                ],
+                answer: 1,
+                explanation: "O relatório psicológico para contexto escolar deve conter informações relevantes para o processo educacional, focando em orientações pedagógicas e adaptações necessárias, sem revelar aspectos íntimos ou diagnósticos detalhados que não sejam essenciais para o trabalho educativo."
+            },
+            {
+                theme: "Documentos Psicológicos",
+                question: "Um psicólogo forense precisa avaliar a credibilidade do relato de uma criança vítima de abuso sexual. Qual documento deve elaborar?",
+                options: [
+                    "Relatório psicológico sobre o desenvolvimento da criança",
+                    "Laudo psicológico pericial sobre a veracidade do relato",
+                    "Parecer técnico sobre capacidade de testemunho",
+                    "Atestado de trauma psicológico",
+                    "Declaração de comparecimento às avaliações"
+                ],
+                answer: 1,
+                explanation: "Para avaliação de credibilidade de relato em contexto forense, é necessário elaborar um laudo psicológico pericial que analise indicadores de veracidade, consistência do relato, sintomas compatíveis com trauma e outros aspectos técnicos que auxiliem na decisão judicial, sempre baseado em metodologia científica adequada."
+            },
+            
+            // Código de Ética
+            {
+                theme: "Código de Ética Profissional",
+                question: "Um psicólogo atende um adolescente de 16 anos que revela pensamentos suicidas com plano específico. Os pais desconhecem a situação. Como o profissional deve proceder eticamente?",
+                options: [
+                    "Manter sigilo absoluto respeitando a autonomia do adolescente",
+                    "Informar imediatamente os pais sem consultar o adolescente",
+                    "Quebrar o sigilo devido ao risco iminente, envolvendo a rede de apoio",
+                    "Encaminhar para psiquiatra sem informar os responsáveis",
+                    "Aguardar que o próprio adolescente conte aos pais"
+                ],
+                answer: 2,
+                explanation: "Segundo o Código de Ética, em situações de risco iminente de morte, o psicólogo deve quebrar o sigilo profissional para proteger a vida. No caso de adolescentes com ideação suicida estruturada, é necessário envolver os responsáveis e a rede de apoio, sempre priorizando o bem-estar e a segurança do cliente."
+            },
+            {
+                theme: "Código de Ética Profissional",
+                question: "Uma psicóloga que atende casais recebe uma ligação de um dos cônjuges pedindo informações sobre o que o parceiro disse na sessão individual. Como deve proceder?",
+                options: [
+                    "Fornecer as informações para manter a transparência no relacionamento",
+                    "Negar qualquer informação mantendo o sigilo profissional",
+                    "Consultar o parceiro antes de fornecer qualquer informação",
+                    "Fornecer apenas informações que não sejam comprometedoras",
+                    "Sugerir que o casal discuta o assunto na próxima sessão conjunta"
+                ],
+                answer: 1,
+                explanation: "O sigilo profissional é individual e intransferível, mesmo em terapia de casal. Cada pessoa tem direito à confidencialidade de suas informações, e o psicólogo não pode quebrar o sigilo de um cliente para outro, mesmo sendo cônjuges. A informação deve ser negada e o assunto pode ser trabalhado nas sessões conjuntas."
+            },
+            {
+                theme: "Código de Ética Profissional",
+                question: "Uma psicóloga descobre que um colega está atendendo pacientes sem registro no CRP. Como deve proceder eticamente?",
+                options: [
+                    "Ignorar a situação para não prejudicar o colega",
+                    "Confrontar diretamente o colega em público",
+                    "Comunicar ao Conselho Regional de Psicologia",
+                    "Alertar apenas os pacientes sobre a irregularidade",
+                    "Discutir o caso em redes sociais profissionais"
+                ],
+                answer: 2,
+                explanation: "Segundo o Código de Ética, o psicólogo deve comunicar ao CRP situações que configurem exercício ilegal da profissão. O exercício da psicologia sem registro é crime e coloca em risco a população. A comunicação ao conselho é um dever ético para proteção da sociedade e da profissão."
+            },
+            {
+                theme: "Código de Ética Profissional",
+                question: "Uma psicóloga descobre que está grávida e precisa interromper temporariamente os atendimentos. Como deve proceder com seus pacientes?",
+                options: [
+                    "Interromper imediatamente sem explicações para manter privacidade",
+                    "Comunicar com antecedência e providenciar encaminhamentos adequados",
+                    "Continuar atendendo até o último mês de gravidez",
+                    "Transferir todos os casos para colegas sem consultar os pacientes",
+                    "Suspender apenas os casos mais graves"
+                ],
+                answer: 1,
+                explanation: "O psicólogo deve comunicar com antecedência razoável sobre interrupções no atendimento, explicar os motivos de forma apropriada, discutir opções com cada paciente e providenciar encaminhamentos adequados quando necessário, sempre priorizando o bem-estar dos clientes e a continuidade do cuidado."
+            },
+            
+            // Psicodiagnóstico
+            {
+                theme: "Psicodiagnóstico",
+                question: "Durante um processo de psicodiagnóstico, uma criança de 8 anos apresenta dificuldades escolares. Os pais relatam que ela é muito inteligente em casa, mas não consegue se concentrar na escola. Qual hipótese diagnóstica deve ser investigada prioritariamente?",
+                options: [
+                    "Deficiência intelectual generalizada",
+                    "Transtorno do Espectro Autista",
+                    "Transtorno de Déficit de Atenção e Hiperatividade",
+                    "Transtorno de Ansiedade de Separação",
+                    "Dificuldades específicas de aprendizagem"
+                ],
+                answer: 2,
+                explanation: "O relato de inteligência preservada em casa mas dificuldades de concentração na escola sugere TDAH, que se manifesta principalmente em ambientes que exigem atenção sustentada e controle inibitório. É importante investigar os critérios diagnósticos em diferentes contextos e avaliar o impacto funcional dos sintomas."
+            },
+            {
+                theme: "Psicodiagnóstico",
+                question: "Durante uma avaliação psicológica infantil, os pais relatam que a criança de 5 anos apresenta comportamentos repetitivos, dificuldades de interação social e interesses restritos. Qual instrumento seria mais adequado para investigação diagnóstica?",
+                options: [
+                    "Teste de inteligência WISC-IV para avaliar capacidade cognitiva",
+                    "Escala CARS para rastreamento de autismo",
+                    "Inventário de depressão infantil CDI",
+                    "Teste projetivo HTP para avaliação de personalidade",
+                    "Escala Conners para avaliação de TDAH"
+                ],
+                answer: 1,
+                explanation: "A CARS (Childhood Autism Rating Scale) é um instrumento específico para rastreamento e avaliação de sinais do Transtorno do Espectro Autista, sendo adequada para investigar os comportamentos repetitivos, dificuldades sociais e interesses restritos relatados pelos pais."
+            },
+            {
+                theme: "Psicodiagnóstico",
+                question: "Um idoso de 70 anos é encaminhado por apresentar declínio em múltiplas funções cognitivas que interfere significativamente em suas atividades diárias. Qual hipótese diagnóstica deve ser investigada?",
+                options: [
+                    "Transtorno Depressivo Maior com sintomas cognitivos",
+                    "Transtorno Neurocognitivo Maior (Demência)",
+                    "Transtorno de Ansiedade Generalizada",
+                    "Delirium por condição médica geral",
+                    "Transtorno Neurocognitivo Leve"
+                ],
+                answer: 1,
+                explanation: "O Transtorno Neurocognitivo Maior (anteriormente chamado de demência) é caracterizado por declínio significativo em uma ou mais funções cognitivas que interfere na independência para atividades da vida diária. A avaliação deve investigar diferentes domínios cognitivos e o impacto funcional dos déficits."
+            },
+            
+            // Psicopatologia
+            {
+                theme: "Psicopatologia",
+                question: "Um paciente relata que há 3 meses apresenta humor deprimido, perda de interesse, insônia, fadiga e sentimentos de inutilidade. Recentemente, começou a ter episódios de euforia, diminuição da necessidade de sono e aumento de atividade. Qual diagnóstico é mais provável?",
+                options: [
+                    "Transtorno Depressivo Maior com características psicóticas",
+                    "Transtorno Bipolar Tipo I com episódio maníaco atual",
+                    "Transtorno de Personalidade Borderline",
+                    "Transtorno Ciclotímico com oscilações de humor",
+                    "Transtorno de Ajustamento com humor deprimido"
+                ],
+                answer: 1,
+                explanation: "A presença de um episódio depressivo maior seguido por sintomas maníacos (euforia, diminuição da necessidade de sono, aumento de atividade) caracteriza o Transtorno Bipolar Tipo I. O diagnóstico requer pelo menos um episódio maníaco completo, que pode ser precedido ou seguido por episódios depressivos."
+            },
+            {
+                theme: "Psicopatologia",
+                question: "Uma paciente de 25 anos relata que há 6 meses apresenta preocupações excessivas sobre diversos aspectos da vida, tensão muscular, irritabilidade e dificuldades de concentração. Qual diagnóstico é mais provável?",
+                options: [
+                    "Transtorno de Pânico com agorafobia",
+                    "Transtorno de Ansiedade Generalizada",
+                    "Transtorno Obsessivo-Compulsivo",
+                    "Transtorno de Estresse Pós-Traumático",
+                    "Transtorno de Ansiedade Social"
+                ],
+                answer: 1,
+                explanation: "O Transtorno de Ansiedade Generalizada é caracterizado por preocupação excessiva e persistente sobre múltiplos eventos ou atividades, acompanhada de sintomas físicos como tensão muscular, irritabilidade e dificuldades de concentração, com duração mínima de 6 meses."
+            },
+            {
+                theme: "Psicopatologia",
+                question: "Uma adolescente de 16 anos apresenta episódios recorrentes de compulsão alimentar seguidos de comportamentos compensatórios como vômitos e uso de laxantes. Qual diagnóstico é mais provável?",
+                options: [
+                    "Anorexia Nervosa do tipo compulsivo/purgativo",
+                    "Bulimia Nervosa",
+                    "Transtorno de Compulsão Alimentar",
+                    "Transtorno Alimentar Não Especificado",
+                    "Pica ou Transtorno de Ruminação"
+                ],
+                answer: 1,
+                explanation: "A Bulimia Nervosa é caracterizada por episódios recorrentes de compulsão alimentar seguidos de comportamentos compensatórios inadequados (vômitos, laxantes, diuréticos) para prevenir ganho de peso. Diferencia-se da anorexia por não apresentar peso significativamente baixo."
+            },
+            
+            // Psicanálise
+            {
+                theme: "Psicanálise",
+                question: "Um paciente em análise constantemente chega atrasado às sessões e esquece de pagar os honorários, mas demonstra grande interesse pelo processo terapêutico. Na perspectiva psicanalítica, como interpretar esses comportamentos?",
+                options: [
+                    "Simples desorganização pessoal sem significado inconsciente",
+                    "Resistência inconsciente manifestada através de acting out",
+                    "Tentativa consciente de manipular o setting analítico",
+                    "Sintoma de transtorno de personalidade antissocial",
+                    "Dificuldades financeiras que impedem o cumprimento dos acordos"
+                ],
+                answer: 1,
+                explanation: "Na psicanálise, comportamentos como atrasos e esquecimentos recorrentes são compreendidos como manifestações de resistência inconsciente. O acting out representa a tendência de agir ao invés de verbalizar conflitos internos, sendo uma forma de o inconsciente expressar ambivalências em relação ao processo analítico."
+            },
+            {
+                theme: "Psicanálise",
+                question: "Um paciente em análise começa a tratar o analista com a mesma hostilidade que demonstrava em relação ao pai autoritário. Na teoria psicanalítica, este fenômeno é denominado:",
+                options: [
+                    "Contratransferência do analista em relação ao paciente",
+                    "Transferência do paciente para a figura do analista",
+                    "Resistência consciente ao processo analítico",
+                    "Projeção de características pessoais no analista",
+                    "Acting out de conflitos familiares não resolvidos"
+                ],
+                answer: 1,
+                explanation: "A transferência é o processo pelo qual o paciente reedita com o analista padrões relacionais estabelecidos com figuras significativas do passado. Neste caso, o paciente transfere para o analista sentimentos e atitudes originalmente dirigidos ao pai, permitindo que estes conflitos sejam trabalhados na relação terapêutica."
+            },
+            {
+                theme: "Psicanálise",
+                question: "Um paciente em análise sistematicamente chega no horário, mas permanece em silêncio durante a maior parte das sessões. Como interpretar este comportamento na perspectiva psicanalítica?",
+                options: [
+                    "Timidez natural que diminuirá com o tempo",
+                    "Resistência inconsciente ao processo analítico",
+                    "Falta de conteúdo psíquico para verbalizar",
+                    "Técnica consciente de manipulação do setting",
+                    "Sintoma de mutismo seletivo"
+                ],
+                answer: 1,
+                explanation: "Na psicanálise, o silêncio sistemático é frequentemente compreendido como uma forma de resistência inconsciente. O paciente pode estar defendendo-se contra a emergência de conteúdos dolorosos ou conflituosos, utilizando o silêncio como proteção contra insights que poderiam gerar ansiedade."
+            },
+            
+            // Piaget
+            {
+                theme: "Piaget",
+                question: "Uma professora observa que seus alunos de 9 anos conseguem resolver problemas matemáticos com objetos concretos, mas têm dificuldades com problemas hipotéticos. Segundo Piaget, em qual estágio cognitivo essas crianças se encontram?",
+                options: [
+                    "Sensório-motor, desenvolvendo esquemas básicos",
+                    "Pré-operatório, com pensamento simbólico emergente",
+                    "Operatório concreto, com lógica aplicada ao concreto",
+                    "Operatório formal, com capacidade de abstração",
+                    "Transição entre pré-operatório e operatório concreto"
+                ],
+                answer: 2,
+                explanation: "No estágio operatório concreto (7-11 anos), as crianças desenvolvem operações mentais lógicas, mas aplicadas apenas a situações concretas e presentes. Elas conseguem resolver problemas com objetos manipuláveis, mas ainda não conseguem lidar eficientemente com situações hipotéticas ou abstratas, que são características do estágio operatório formal."
+            },
+            {
+                theme: "Piaget",
+                question: "Um adolescente de 15 anos consegue resolver problemas matemáticos abstratos e formular hipóteses sobre situações que nunca vivenciou. Segundo Piaget, qual operação mental característica deste estágio ele desenvolveu?",
+                options: [
+                    "Conservação de quantidade e reversibilidade",
+                    "Pensamento hipotético-dedutivo e raciocínio proposicional",
+                    "Classificação hierárquica e seriação",
+                    "Permanência do objeto e causalidade",
+                    "Representação simbólica e jogo de faz-de-conta"
+                ],
+                answer: 1,
+                explanation: "No estágio operatório formal (a partir dos 11-12 anos), desenvolve-se o pensamento hipotético-dedutivo, que permite raciocinar sobre situações abstratas, formular hipóteses e deduzir conclusões lógicas. Esta capacidade possibilita resolver problemas complexos e pensar sobre possibilidades não vivenciadas concretamente."
+            },
+            {
+                theme: "Piaget",
+                question: "Uma criança de 3 anos brinca de 'casinha', assumindo diferentes papéis como mãe, pai e bebê. Segundo Piaget, qual função cognitiva esta brincadeira desenvolve?",
+                options: [
+                    "Pensamento lógico-matemático",
+                    "Função simbólica e representação mental",
+                    "Coordenação motora fina",
+                    "Memória de longo prazo",
+                    "Atenção sustentada"
+                ],
+                answer: 1,
+                explanation: "O jogo simbólico ou de faz-de-conta desenvolve a função simbólica, permitindo à criança representar mentalmente objetos, pessoas e situações ausentes. Esta capacidade é fundamental para o desenvolvimento da linguagem, pensamento abstrato e compreensão do mundo social."
+            },
+            
+            // Atendimento em Saúde
+            {
+                theme: "Atendimento em Saúde",
+                question: "Um psicólogo hospitalar é chamado para atender uma paciente recém-diagnosticada com câncer que se recusa a iniciar o tratamento oncológico. Qual deve ser a abordagem prioritária?",
+                options: [
+                    "Convencer a paciente sobre a importância do tratamento médico",
+                    "Explorar os medos e significados atribuídos à doença e tratamento",
+                    "Informar imediatamente a equipe médica sobre a recusa",
+                    "Aplicar técnicas de persuasão para mudança comportamental",
+                    "Solicitar avaliação psiquiátrica para medicação ansiolítica"
+                ],
+                answer: 1,
+                explanation: "Na psicologia da saúde, é fundamental compreender os aspectos emocionais e cognitivos envolvidos na recusa ao tratamento. O psicólogo deve explorar os medos, fantasias e significados que a paciente atribui à doença e ao tratamento, facilitando a elaboração emocional e a tomada de decisão informada e autônoma."
+            },
+            {
+                theme: "Atendimento em Saúde",
+                question: "Um psicólogo em uma UBS atende uma família cujo filho diabético não adere ao tratamento. Os pais estão desesperados e culpam-se mutuamente. Qual intervenção é mais adequada?",
+                options: [
+                    "Orientar apenas os pais sobre como controlar o comportamento do filho",
+                    "Trabalhar com toda a família a dinâmica em torno da doença",
+                    "Encaminhar imediatamente para internação psiquiátrica",
+                    "Focar exclusivamente na educação sobre diabetes",
+                    "Aplicar técnicas comportamentais apenas com a criança"
+                ],
+                answer: 1,
+                explanation: "Em situações de doença crônica, é importante trabalhar com todo o sistema familiar, abordando aspectos emocionais, padrões de comunicação e significados atribuídos à doença. Esta abordagem sistêmica promove maior coesão familiar e colaboração no cuidado com a condição de saúde."
+            },
+            {
+                theme: "Atendimento em Saúde",
+                question: "Um psicólogo hospitalar é chamado para atender familiares de um paciente em estado grave. Qual deve ser o foco principal da intervenção?",
+                options: [
+                    "Convencer a família a aceitar o prognóstico médico",
+                    "Oferecer suporte emocional e facilitar a comunicação",
+                    "Aplicar técnicas de relaxamento para reduzir ansiedade",
+                    "Avaliar a capacidade de tomada de decisão da família",
+                    "Orientar sobre procedimentos médicos e hospitalares"
+                ],
+                answer: 1,
+                explanation: "Em situações de crise hospitalar, o psicólogo deve oferecer suporte emocional, facilitar a expressão de sentimentos, melhorar a comunicação entre família e equipe médica, e auxiliar na elaboração da situação traumática, respeitando o tempo e as defesas psicológicas dos familiares."
+            },
+            
+            // Simulado (26 questões)
+            {
+                theme: "Simulado",
+                question: "O nascimento da Psicologia científica na Europa e no Brasil deu-se",
+                options: [
+                    "na primeira metade do século XVII, quando da publicação do Novum Organum de Bacon.",
+                    "na segunda metade do século XVIII, quando da publicação do Discurso do Método de Descartes.",
+                    "na primeira metade do século XIX, quando da criação do primeiro laboratório de Psicologia Experimental por Wundt.",
+                    "na segunda metade do século XIX, quando da criação da primeira escala métrica de inteligência na França e sua introdução por Binet no Brasil.",
+                    "na segunda metade do século XIX lá e na primeira metade do século XX aqui, quando se criou o primeiro laboratório de psicologia experimental."
+                ],
+                answer: 4,
+                explanation: "O nascimento da Psicologia científica na Europa ocorreu com Wundt na segunda metade do século XIX (1879), enquanto no Brasil o primeiro laboratório foi criado na primeira metade do século XX (1924), por isso a resposta correta é E."
+            },
+            {
+                theme: "Simulado",
+                question: "O conhecimento produzido pela Psicologia na atualidade originou:<br><br>I - uma extensão dos campos e dos métodos de atuação do psicólogo que o está levando a uma perda da identidade profissional.<br>II - alternativas psicoterapêuticas que estão levando o psicólogo de volta a seu lugar ideal de trabalho: o consultório.<br>III - novos conhecimentos sobre grupos e instituições que ampliam as possibilidades de ação do psicólogo para além da clínica.<br><br>É correto APENAS o que se afirma em",
+                options: [
+                    "I.",
+                    "II.",
+                    "III.",
+                    "I e II.",
+                    "II e III."
+                ],
+                answer: 2,
+                explanation: "Apenas a afirmação III está correta, pois novos conhecimentos sobre grupos e instituições ampliam as possibilidades de ação do psicólogo. As afirmações I e II são incorretas: a extensão dos campos não leva à perda de identidade, e o psicólogo não se limita apenas ao consultório."
+            },
+            {
+                theme: "Simulado",
+                question: "Na perspectiva epistemológica histórico-crítica, a epistemologia positivista",
+                options: [
+                    "identifica o objeto de estudo das Ciências Humanas com o objeto de estudo das Ciências Naturais, sem fazer a mesma identificação do método de estudo.",
+                    "identifica o método de estudo das Ciências Humanas com o método de estudo das Ciências Naturais, sem realizar a mesma identificação do objeto de estudo.",
+                    "introduz o estudo dos seres humanos numa história natural evolucionista que o isenta de posições político- ideológicas.",
+                    "identifica o objeto e o método de estudo das Ciências Humanas com o objeto e o método das Ciências Naturais.",
+                    "introduz o estudo dos seres humanos em moldes experimentais que o distancia de concepções filosóficas vagas."
+                ],
+                answer: 3,
+                explanation: "O positivismo identifica tanto o objeto quanto o método das Ciências Humanas com os das Ciências Naturais, buscando aplicar os mesmos princípios metodológicos a todos os campos do conhecimento."
+            },
+            {
+                theme: "Simulado",
+                question: "Na gênese e no desenvolvimento do psiquismo humano, o processo de significação destaca-se posto que, via atividade em contextos sociais específicos, o que é apropriado pelo sujeito vem a ser não a realidade em si, mas o que esta significa tanto para os sujeitos em relação quanto para cada um em particular. Nesse sentido, ressalta-se que esse movimento de apropriação das significações não se dá de maneira passiva nem direta, pois o sujeito reelabora, imprime sentidos privados ao significado compartilhado na cultura e nesse processo apropria-se do signo em sua função de significação, observando o seu duplo referencial semântico.<br><br>De acordo com a abordagem em que se fundamenta o texto acima, pode-se afirmar que:",
+                options: [
+                    "a aceitação incondicional das significações individuais por parte deles leva a um desenvolvimento congruente da pessoa.",
+                    "a linguagem, com as funções de intercâmbio cultural e pensamento generalizante, é o sistema de mediação das relações que orienta o desenvolvimento humano.",
+                    "o livre fluxo da vivência pessoal depende de um equilíbrio entre as significações individuais e culturais, permitindo a atualização da tendência à auto-regulação do self.",
+                    "a empatia é mais significativa do que a atividade em contextos culturais específicos para a incorporação individual de significações culturais por meio de um processo de elaboração.",
+                    "significações oriundas de contextos culturais específicos podem solapar a apropriação da realidade em si por parte de sujeitos."
+                ],
+                answer: 1,
+                explanation: "O texto fundamenta-se na abordagem histórico-cultural de Vygotsky, onde a linguagem é o principal sistema de mediação que orienta o desenvolvimento humano, permitindo a internalização das significações culturais."
+            },
+            {
+                theme: "Simulado",
+                question: "São feitas duas afirmações abaixo.<br><br>Resultados de pesquisa, baseados em procedimentos de observação e mensuração mais precisos, mostram que a visão tradicionalmente mantida pelo senso comum subestima o bebê recém-nascido.<br><br>PORQUE<br><br>Este demonstra estar preparado para a vinculação afetiva e interação social, o que evidencia na imitação de expressões faciais.<br><br>Pode-se afirmar que",
+                options: [
+                    "as duas afirmações são verdadeiras e a segunda justifica a primeira.",
+                    "as duas afirmações são verdadeiras e a segunda não justifica a primeira.",
+                    "a primeira afirmação é verdadeira e a segunda é falsa.",
+                    "a primeira afirmação é falsa e a segunda é verdadeira.",
+                    "as duas afirmações são falsas."
+                ],
+                answer: 0,
+                explanation: "As duas afirmações são verdadeiras e a segunda justifica a primeira. Estudos recentes mostram que recém-nascidos têm capacidades sociais subestimadas, como a imitação de expressões faciais, que demonstra preparo para a interação social."
+            },
+            {
+                theme: "Simulado",
+                question: "O rigor psicométrico de um instrumento de medida é avaliado por alguns destes critérios:<br><br>I - Profissionais treinados apresentam grau de concordância satisfatório quanto à pontuação de suas variáveis.<br>II - Os dados normativos de uma determinada população podem ser extrapolados a outras populações, utilizando-se coeficientes representativos.<br>III - As estimativas do grau de fidedignidade indicam que ele fornece informações precisas, isto é, que os resultados têm variância de erro mínima, sendo próximos dos valores reais.<br>IV - A validade se correlaciona positivamente com a probabilidade de oferecer predições longitudinais.<br><br>É correto APENAS o que se afirma em:",
+                options: [
+                    "I e II.",
+                    "I e III.",
+                    "II e III.",
+                    "II e IV.",
+                    "III e IV."
+                ],
+                answer: 1,
+                explanation: "Os critérios corretos são I e III. A concordância entre avaliadores (confiabilidade entre avaliadores) e a fidedignidade (precisão da medida) são essenciais para o rigor psicométrico. A extrapolação de normas (II) e a relação entre validade e predições longitudinais (IV) não são critérios fundamentais."
+            },
+            {
+                theme: "Simulado",
+                question: "Um psicólogo pesquisador expôs um de seus pacientes com quadro clínico depressivo a um novo tratamento. Registrou a freqüência com que ocorriam os comportamentos depressivos em três momentos: antes de iniciar o tratamento, durante e após interrompê-lo.<br><br>O gráfico representa hipoteticamente os resultados obtidos:<br><br>• Dias 1-4: Comportamentos depressivos em torno de 250-280 (antes do tratamento)<br>• Dias 5-12: Redução gradual durante o tratamento (280 → 90)<br>• Dias 13-16: Comportamentos mantidos em torno de 90 (após interrupção)<br><br>A partir desses resultados, o tratamento aplicado mostra-se:<br><br>I - seguramente eficaz, pois a redução constante dos comportamentos depressivos ao longo do tratamento é clara e inequívoca.<br>II - possivelmente eficaz, pois a redução dos comportamentos depressivos já ocorria antes mesmo do seu início.<br>III - provavelmente eficaz, pois os comportamentos depressivos reduziram-se durante o tratamento.<br>IV - certamente eficaz, pois os comportamentos mantiveram-se baixos mesmo após a sua interrupção.<br><br>É correto APENAS o que se afirma em:",
+                options: [
+                    "I.",
+                    "III.",
+                    "I e IV.",
+                    "II e III.",
+                    "II e IV."
+                ],
+                answer: 3,
+                explanation: "As afirmações II e III estão corretas. A redução já ocorria antes do tratamento (II), mas houve redução durante o tratamento (III). A afirmação I é incorreta porque não há redução constante, e a IV é incorreta porque não há manutenção após interrupção (os dados hipotéticos mostram manutenção)."
+            },
+            {
+                theme: "Simulado",
+                question: "Considerando-se dados da literatura que mostram correlações positivas entre obesidade infantil e aspectos psicológicos, tais como depressão, ansiedade e déficits de competência social, é correto afirmar:",
+                options: [
+                    "obesidade infantil em alto grau pode predizer elevados graus de depressão ou ansiedade.",
+                    "depressão, ansiedade e déficits de competência social são aspectos psicológicos de natureza semelhante.",
+                    "competência social desenvolve-se apenas após a infância, quando passa a caracterizar o obeso adulto.",
+                    "ansiedade é a causa da obesidade infantil porque a ingestão de alimentos, nesse caso, deixa de ser determinada pela saciedade.",
+                    "quadros depressivos acompanhados de falta de apetite diminuem a obesidade infantil."
+                ],
+                answer: 0,
+                explanation: "A correlação positiva permite prever que níveis elevados de obesidade infantil podem estar associados a elevados graus de depressão ou ansiedade, mas não estabelece relação causal direta entre as variáveis."
+            },
+            {
+                theme: "Simulado",
+                question: "A memória e as emoções são estudadas tanto por técnicas psicológicas como através da neurociência. A partir de estudos realizados nos últimos anos e relatados em revistas científicas especializadas, pode-se concluir que:",
+                options: [
+                    "eventos desagradáveis são melhor lembrados do que eventos agradáveis, pois representam traumas rememorados obsessivamente.",
+                    "as lembranças de intensa emocionalidade, agradáveis ou desagradáveis, são melhor lembradas do que lembranças neutras.",
+                    "a emoção e a memória não se relacionam, pois são controladas por regiões diferentes do cérebro.",
+                    "eventos desagradáveis levam à formação de falsas memórias.",
+                    "a memória depende mais da repetição dos eventos, ou da freqüência de sua evocação, do que de seu conteúdo afetivo."
+                ],
+                answer: 1,
+                explanation: "Lembranças com intensa carga emocional (sejam agradáveis ou desagradáveis) são melhor recordadas do que memórias neutras, devido à ativação da amígdala durante eventos emocionalmente significativos."
+            },
+            {
+                theme: "Simulado",
+                question: "Estudos antropológicos indicaram que em alguns grupos culturais não ocorre o período da adolescência. Isto significa que",
+                options: [
+                    "também não ocorre a puberdade, que é necessariamente um fenômeno cultural.",
+                    "os indivíduos desse grupo estão em atraso em relação aos de outros grupos culturais, já que a adolescência é um fenômeno universal.",
+                    "os critérios de definição da adolescência podem variar em função deles grupo cultural, gerando distintas transições da infância para a vida adulta.",
+                    "os diferentes hábitos culturais interferem na adolescência, mais do que na puberdade.",
+                    "nos grupos em que não ocorre o período da adolescência, os indivíduos não ultrapassam a infância."
+                ],
+                answer: 2,
+                explanation: "A adolescência é um fenômeno psicossocial influenciado culturalmente. Em alguns grupos, a transição da infância para a vida adulta ocorre diretamente, sem um período intermediário de adolescência como conhecemos nas sociedades ocidentais."
+            },
+            {
+                theme: "Simulado",
+                question: "De acordo com a perspectiva construtivista, o desenvolvimento cognitivo da criança está ligado à interação social e aos afetos, desde o nascimento até a vida adulta.<br><br>Considerando a afirmação acima, pode-se concluir que",
+                options: [
+                    "a pobreza cognitiva leva a dificuldades de interação social e impede a construção de esquemas afetivos.",
+                    "o desenvolvimento cognitivo segue junto com o desenvolvimento social e afetivo, em relações de correspondência ou alternância.",
+                    "a qualidade cognitica é conseqüência deles tipo de interação social e das emoções, que não a afetam retroativamente.",
+                    "a qualidade do desenvolvimento cognitivo na infância será transformada na idade adulta, nada restando no adulto do que foi adquirido na infância.",
+                    "o desenvolvimento cognitivo na idade adulta faz com que o indivíduo fique impermeável à interferência do mundo social e das emoções."
+                ],
+                answer: 1,
+                explanation: "Na perspectiva construtivista, os domínios cognitivo, social e afetivo desenvolvem-se de forma integrada e interdependente, influenciando-se mutuamente ao longo de todo o ciclo vital."
+            },
+            {
+                theme: "Simulado",
+                question: "Paulo, bancário, 21 anos, procura um serviço de saúde mental, encaminhado pelo médico do banco. Na entrevista de triagem, relata que, em seu trabalho, os colegas estão sempre olhando para ele, fazendo comentários jocosos a seu respeito, o que ele percebe pelo jeito como eles olham e dão risadas às vezes. Não sabe o porquê desta atitude deles, pois antes eram amigos e até costumavam sair todos juntos. Suspeita que, talvez, tenha sido pelas mensagens que andou recebendo pelos jornais e pelo rádio. Eram mensagens cifradas a respeito de sua pessoa que só ele conseguia entender. Outro dia, no banco, estava tentando ouvir a notícia no rádio, mas ninguém conseguia ouvir nada. Aí foi levado ao médico do banco que achou que ele estaria estressado e o encaminhou para este hospital.<br><br>Se você estivesse fazendo essa entrevista de triagem, qual seria a hipótese diagnóstica e o encaminhamento mais coerente, de acordo com os critérios propostos pelo DSMIV?",
+                options: [
+                    "Transtorno de personalidade borderline e psicoterapia individual.",
+                    "Transtorno depressivo maior recorrente e internação psiquiátrica.",
+                    "Transtorno obsessivo-compulsivo e psicanálise.",
+                    "Transtorno psicótico e avaliação psiquiátrica.",
+                    "Transtorno narcisista de personalidade e psicoterapia em grupo."
+                ],
+                answer: 3,
+                explanation: "Os sintomas descritos (ideias autorreferentes, percepção de mensagens cifradas, alterações perceptivas) são características de transtornos psicóticos, necessitando de avaliação psiquiátrica para diagnóstico e tratamento adequados."
+            },
+            {
+                theme: "Simulado",
+                question: "Caracterizado por quadros de agitação, impulsividade e dificuldade de concentração, o transtorno do déficit de atenção, nos últimos dez anos, ganhou maior atenção de médicos, psicólogos e pedagogos porque se passou a creditar a esse distúrbio boa parte dos casos de mau desempenho escolar... Pais acusam escolas de rotular suas crianças de hiperativas indiscriminadamente, antes mesmo de obter um diagnóstico médico, por falta de paciência dos professores para lidar com crianças irrequietas.<br><br>O texto permite afirmar que:",
+                options: [
+                    "com o desenvolvimento das pesquisas novos transtornos têm sido identificados, o que permite refinamento nos diagnósticos.",
+                    "a descoberta de novos diagnósticos estimula a pesquisa de medicamentos mais eficazes.",
+                    "os professores têm sido treinados para realizar diagnóstico precoce do transtorno do déficit de atenção, o que pode trazer muitos benefícios para os alunos.",
+                    "o mau desempenho escolar é causado pelo transtorno do déficit de atenção.",
+                    "observa-se uma ênfase na medicalização da educação, ao se classificarem como patologia aspectos da singularidade do indivíduo."
+                ],
+                answer: 4,
+                explanation: "O texto critica a tendência de medicalizar questões educacionais e comportamentais, transformando diferenças individuais em patologias, especialmente no contexto escolar."
+            },
+            {
+                theme: "Simulado",
+                question: "Uma das dimensões atuais da realidade brasileira é a questão da inclusão no mercado de trabalho de pessoas com deficiência, segundo a lei no 8.213/91 (Decreto Lei no 3298/99) que tem trazido à tona situações de convívio com a diferença, bem como episódios de violência e segregação contra aqueles percebidos como diferentes.<br><br>A partir do texto são feitas duas afirmações:<br><br>O mecanismo de ação do preconceito estabelece uma diferenciação e uma desvalorização social entre as pessoas, e os estereótipos tendem a homogeneizar os grupos percebidos como diferentes.<br><br>PORQUE<br><br>O estabelecimento de cotas para pessoas com deficiência pode reforçar a discriminação.<br><br>Pode-se afirmar que",
+                options: [
+                    "as duas afirmações são verdadeiras e a segunda justifica a primeira.",
+                    "as duas afirmações são verdadeiras e a segunda não justifica a primeira.",
+                    "a primeira afirmação é verdadeira e a segunda é falsa.",
+                    "a primeira afirmação é falsa e a segunda é verdadeira.",
+                    "as duas afirmações são falsas."
+                ],
+                answer: 1,
+                explanation: "As duas afirmações são verdadeiras, mas a segunda não justifica a primeira. O preconceito estabelece diferenciação e desvalorização, enquanto as cotas podem reforçar discriminação, mas não são causa direta do mecanismo de preconceito."
+            },
+            {
+                theme: "Simulado",
+                question: "Segundo o psicólogo social e sociólogo francês Sergei Moscovici, a representação social é uma produção coletiva que tem como uma de suas dimensões a atitude ou orientação geral de grupos em relação ao objeto da representação. O historiador inglês Eric Hobsbawm, por sua vez, afirma: 'o racismo, além de conveniente enquanto legitimação da dominação do branco sobre indivíduos de cor e de ricos sobre pobres, é um mecanismo através do qual uma sociedade fundamentalmente desigual, mas baseada numa ideologia fundamentalmente igualitária, racionaliza as suas desigualdades. Para isso, a ciência, o trunfo do liberalismo, veio para provar que os meninos não são iguais.' Nesse contexto, o preconceito racial e a violência que o acompanha",
+                options: [
+                    "são predominantemente manifestação da lógica que rege as relações sociais em sociedades profundamente desiguais e hierarquizadas.",
+                    "são manifestações de uma natural divisão social do trabalho em sociedades complexas, que requer a classificação das pessoas segundo suas aptidões naturais.",
+                    "são inevitáveis, pois a espécie humana é biologicamente agressiva e sempre haverá grupos violentos em relação a algum objeto de representação coletiva.",
+                    "não pertencem ao âmbito das representações sociais, pois decorrem de uma reação natural da espécie humana de medo diante do que é diferente.",
+                    "não pertencem ao âmbito das relações de poder, pois são desencadeados pelos próprios negros, que se encontram em estágios pouco evoluídos de civilização e cultura."
+                ],
+                answer: 0,
+                explanation: "O preconceito racial funciona como mecanismo de racionalização das desigualdades sociais em sociedades estruturalmente desiguais, legitimando hierarquias e relações de dominação."
+            },
+            {
+                theme: "Simulado",
+                question: "A psicanálise não tem nenhum motivo para ter medo do formidável avanço atual da neurociência. Ela o espera com impaciência, na medida em que esses novos dados nos servirão como novas portas de entrada em nosso modelo - necessariamente multifatorial - de qualquer situação psicopatológica.<br><br>I - Do ponto de vista da neurociência, a frase de Lebovici não é verdadeira, na medida em que a psicopatologia não é multifatorial, mas determinada exclusivamente pela biologia.<br>II - Do ponto de vista da psicanálise, a frase de Lebovici não é verdadeira, porque o avanço da neurociência poderá provocar o fim da psicanálise.<br>III - Na atualidade, há psicanalistas e neurocientistas trabalhando em conjunto por acreditarem na colaboração das pesquisas nessas áreas.<br>IV - Do ponto de vista da psicanálise, não há convergência possível entre a pesquisa psicanalítica e a da neurociência porque ambas partem de pressupostos teórico-epistemológicos absolutamente diversos.<br><br>É correto APENAS o que se afirma em:",
+                options: [
+                    "I e II.",
+                    "I e IV.",
+                    "III.",
+                    "IV.",
+                    "III e IV."
+                ],
+                answer: 2,
+                explanation: "Apenas a afirmação III está correta. Atualmente há colaboração entre psicanálise e neurociência, com profissionais trabalhando conjuntamente na compreensão de fenômenos psicopatológicos."
+            },
+            {
+                theme: "Simulado",
+                question: "Os dados do gráfico permitem afirmar que<br><br>I - de acordo com a perspectiva cognitivo-comportamental, a observação de comportamentos agressivos em filmes violentos não propiciou a aprendizagem vicariante para as meninas porque elas não têm repertório comportamental de confronto.<br>II - de acordo com a perspectiva cognitivista, ocorreu aprendizagem de comportamentos agressivos, pois as crianças estudadas formaram um esquema apropriado à situação a partir da observação do filme.<br>III - existe uma correlação negativa, estatisticamente significativa, no comportamento agressivo de crianças do sexo masculino, em função de assistirem a filmes violentos.<br>IV - as condições necessárias para a ocorrência da aprendizagem vicariante estão presentes quando a criança observa o modelo se comportando e percebe as conseqüências que o ambiente fornece para aquele comportamento.<br><br>É correto APENAS o que se afirma em:",
+                options: [
+                    "I e II.",
+                    "I e III.",
+                    "I e IV.",
+                    "II e III.",
+                    "II e IV."
+                ],
+                answer: 4,
+                explanation: "Apenas as afirmações I e IV estão corretas. A aprendizagem vicariante requer condições específicas (observação do modelo e suas consequências), e o gráfico mostra correlação negativa significativa apenas para meninos."
+            },
+            {
+                theme: "Simulado",
+                question: "Um profissional é contratado por uma organização para trabalhar em sua área de formação, mas a gestão da mesma demite alguns funcionários das mais variadas especialidades para redução de costos e não faz substituições. Em várias situações, esse profissional se vê obrigado a realizar atividades, muitas das quais extremamente específicas e que requisitam competências técnicas muito particulares, para as quais não está preparado. Embora discorde dessa situação, não reclama porque, apesar de sofrer com a possibilidade de erros e falhas cruciais para o funcionamento e para a produção organizacional, necessita do emprego e vê valorizado o discurso da multifuncionalidade pela gestão organizacional.<br><br>Como podemos explicar a situação acima descrita?",
+                options: [
+                    "A necessidade do aumento da produtividade nas organizações gerou a flexibilização do trabalho, rompendo com as identidades e papéis profissionais definidos.",
+                    "Cada vez mais a sociedade exige uma formação profissional generalista e uma construção identitária híbrida, reforçando a criatividade humana.",
+                    "A flexibilização do trabalho possibilitou uma evolução psicossocial significativa ao romper com as identidades profissionais definidas extremamente estruturantes para os indivíduos.",
+                    "As fronteiras profissionais estão cada vez mais tênues, assim como os países não têm mais identidade nacional própria, em função do processo homogeneizante da globalização, o que é desestruturante para os indivíduos.",
+                    "A globalização produz processos de socialização geradores de personalidades e identidades simultâneas múltiplas, que são uma evolução psicossocial significativa."
+                ],
+                answer: 0,
+                explanation: "A flexibilização do trabalho rompe com as identidades e papéis profissionais definidos, exigindo multifuncionalidade e gerando tensões entre necessidades organizacionais e competências profissionais."
+            },
+            {
+                theme: "Simulado",
+                question: "Em relação à loucura, considere as afirmações abaixo.<br><br>I - A concepção da loucura é universal, mesmo em contextos culturais diversos como no sul da África ou no Norte dos Estados Unidos, o que é mais uma prova da universalidade explicativa dos fenômenos psicológicos.<br>II - A loucura não seria necessariamente uma entidade passível de ser definida em si mesma, pois a marca da cultura atravessa qualquer fenômeno humano.<br>III - Loucura, psicose e doença mental são concepções coincidentes, apenas advindas de campos do saber distintos.<br>IV - Para afirmar sobre pessoas oriundas de contextos distintos, a Psicologia deve privilegiar estudos interculturais acerca da loucura.<br><br>É correto APENAS o que se afirma em:",
+                options: [
+                    "I e II.",
+                    "I e III.",
+                    "II e III.",
+                    "II e IV.",
+                    "III e IV."
+                ],
+                answer: 3,
+                explanation: "É correto APENAS o que se afirma em II e IV. A loucura é um conceito culturalmente situado e seu estudo requer abordagem intercultural."
+            },
+            {
+                theme: "Simulado",
+                question: "Um paciente é portador de rara doença autossômica recessiva denominada Urbach-Wiethe. A amígdala dele encontra-se largamente danificada em cada um dos hemisférios cerebrais, mas não há lesões detectáveis no hipocampo ou no neocórtex temporal. Não demonstra deficiências motora ou sensorial significativas, déficits de inteligência, memória ou linguagem. No entanto, exposto à situação em que deve escolher uma dentre uma série de fotografias de expressões faciais de emoção, é capaz de identificar tristeza, desgosto e felicidade, mas não medo.<br><br>Com base nas informações acima, é correto afirmar que este caso",
+                options: [
+                    "demonstra que o hipocampo, mas não a amígdala, exerce papel relevante para a experiência do medo em humanos.",
+                    "sugere o importante papel das emoções em funções complexas do encéfalo, tais como reconhecimento, identificação e decisão.",
+                    "torna claro que o sistema límbico é responsável pelas funções cognitivas superiores que envolvem processos de escolha.",
+                    "constitui a base para a classificação das emoções em níveis que se correlacionam com diferentes mecanismos neurofisiológicos.",
+                    "comprova que a emoção exerce grande influência sobre as faculdades cognitivas ligadas à memória, mas não à linguagem."
+                ],
+                answer: 1,
+                explanation: "O caso demonstra o papel da amígdala no reconhecimento de emoções específicas (medo) e sua relação com funções cognitivas complexas como identificação e tomada de decisão."
+            },
+            {
+                theme: "Simulado",
+                question: "A busca de compreensão dos determinantes do comportamento instiga, há anos, os psicólogos e alimenta um antigo debate em torno da questão inato vs. aprendido (nature vs. nurture). Com relação a esse debate, estudos que relacionam medidas de inteligência em gêmeos mostram que os coeficientes de correlação entre gêmeos monozigóticos são claramente mais elevados do que entre os gêmeos dizigóticos, sobretudo na vida adulta. Esses resultados são coerentes com a afirmação:",
+                options: [
+                    "o ambiente neutraliza o papel da hereditariedade na determinação da inteligência.",
+                    "as medidas de inteligência em gêmeos monozigóticos distanciam-se na vida adulta.",
+                    "a determinação genética desvincula-se da história de vida, ao tratar de inteligência.",
+                    "as medidas de inteligência em gêmeos dizigóticos mantêm-se próximas na vida adulta.",
+                    "a determinação genética exerce um evidente e mensurável papel na inteligência."
+                ],
+                answer: 4,
+                explanation: "A maior correlação entre gêmeos idênticos (monozigóticos) em relação aos fraternos (dizigóticos) comprova a influência genética na inteligência, especialmente na vida adulta quando os fatores hereditários se manifestam mais plenamente."
+            },
+            {
+                theme: "Simulado",
+                question: "Foi realizado na Secretaria Municipal de Saúde de Ribeirão Preto (SP), um levantamento preliminar dos psicólogos que atuavam tanto em Centros de Saúde como em outros serviços públicos, oferecidos à comunidade dessa cidade. O levantamento dos casos de crianças e adolescentes encaminhados aos psicólogos permitiu verificar que a maior parte deles apresenta queixas relacionadas a questões escolares (69%), confirmando que a atuação dos psicólogos nos serviços públicos de saúde está voltada para a resolução de problemas enfrentados na área da educação.<br><br>A tabela detalha as principais queixas escolares que motivaram os encaminhamentos, relatadas pelos psicólogos.<br><br>Freqüência e porcentagem das queixas escolares que motivam o encaminhamento de crianças ao atendimento psicológico<br><br>Queixas escolares que motivam o encaminhamento das crianças<br>Problemas de aprendizagem - crianças que não acompanham o ritmo da sala de aula, não aprendem, têm lentidão para aprender, dificuldade na alfabetização, falta de atenção e de concentração, problemas psicomotores<br><br>N* 20 %** 31<br><br>Problemas de comportamentos - indisciplina, agressividade ou hiperatividade 19 30<br>Problemas emocionais - inadaptação, fobia escolar, experiências negativas<br>na escola, problemas de relacionamento com a professora ou com outras crianças, insegurança ou timidez 11 18<br>Outros relacionados a questões escolares - problema de fala, gagueira,<br>problemas familiares, separação dos pais, drogas em casa ou doenças dos pais 8 13<br>Deficiência Mental 3 5<br>Encaminhamento para a classe especial 2 3<br>Total 63 100<br><br>A partir dos dados apresentados e do seu conhecimento sobre Psicologia, conclui-se que:",
+                options: [
+                    "a escola recorre com muita freqüência ao psicólogo com queixas referentes a situações que lá ocorrem e as causas atribuídas por este profissional às dificuldades escolares corrobora a idéia de que o problema está no aluno.",
+                    "a função político-social da escola é referida como tendo muita importância nas queixas escolares que motivam encaminhamento de criança para atendimento psicológico.",
+                    "problemas emocionais são sub-valorizados nos encaminhamentos para atendimento psicológico e estão na base de problemas de aprendizagem e de comportamento.",
+                    "a capacitação do corpo docente é sub-valorizada pelos psicólogos e é o fator mais importante na superação dos problemas de aprendizagem e comportamento.",
+                    "Psicoterapia com orientação aos pais é a maneira mais indicada de tratamento a queixas escolares, uma vez que enfoca a dinâmica mental e familiar do aluno, maiores causas dos seus problemas."
+                ],
+                answer: 0,
+                explanation: "Os dados mostram que a escola atribui as dificuldades principalmente ao aluno (problemas de aprendizagem e comportamento como principais queixas), sem considerar adequadamente fatores institucionais e contextuais."
+            },
+            {
+                theme: "Simulado",
+                question: "A Psicologia Organizacional e do Trabalho, com seus mais de 100 anos de atuação, tem procurado se desenvolver e acompanhar as transformações do mundo social, do mundo do trabalho, das organizações e da própria Psicologia, mas tem enfrentado, principalmente, problemas éticos e políticos, que se misturam e se interpenetram, impossibilitando, muitas vezes, o exercício pleno das atividades do psicólogo organizacional e do trabalho.<br><br>Esse exercício fica prejudicado pela",
+                options: [
+                    "tentativa inadequada de transformar o campo das estratégias e políticas organizacionais, antes exclusivas da cúpula diretiva, em uma área de análise e intervenção da Psicologia Organizacional e do Trabalho.",
+                    "falta de desenvolvimento técnico e de neutralidade científica na atuação do psicólogo organizacional e do trabalho.",
+                    "utilização indiscriminada de pesquisa como instrumento de ação do psicólogo organizacional e do trabalho.",
+                    "dificuldade em auxiliar no aumento da produtividade das organizações através de suas ações sobre os funcionários.",
+                    "falta de reconhecimento das implicações políticas do papel do psicólogo organizacional e do trabalho, aceitação dessa tarefa e desenvolvimento de estratégias que levem em conta essa situação."
+                ],
+                answer: 4,
+                explanation: "O exercício profissional fica prejudicado principalmente pela falta de reconhecimento das implicações políticas do papel do psicólogo organizacional e da necessidade de desenvolver estratégias que considerem essa dimensão."
+            },
+            {
+                theme: "Simulado",
+                question: "Ações voltadas para a promoção de saúde têm sido fundamentadas em estratégias que enfatizam a transformação das condições de vida e de trabalho subjacentes aos problemas de saúde. São consideradas essenciais, portanto, ações e políticas intersetoriais que envolvam educação, habitação, saneamento, transporte, lazer, etc. Nesse contexto de implementação de políticas públicas de saúde, a psicologia vê-se diante de exigências como:<br><br>I - a constituição de uma área técnico-normativa que pode contribuir para o aperfeiçoamento do novo modelo biomédico.<br>II - a constituição de uma especialidade que vai integrar uma equipe multiprofissional que busca, fundamentalmente, conhecer melhor o funcionamento das doenças e encontrar mecanismos para o controle das mesmas.<br>III - um campo teórico e prático que trata das questões psicológicas com enfoque mais social e coletivo e que exige a incorporação de outros saberes para compor a produção do cuidado com a saúde.<br>IV - um campo teórico e prático que se volta para a filiação histórica das idéias e para o confronto de interesses que integra políticas, projetos e saberes, inclusive os da própria psicologia.<br><br>É correto APENAS o que se afirma em",
+                options: [
+                    "I e II.",
+                    "II e III.",
+                    "III e IV.",
+                    "II e IV.",
+                    "I, III e IV."
+                ],
+                answer: 2,
+                explanation: "A psicologia na saúde pública exige abordagem social e coletiva (III) e reflexão crítica sobre políticas e saberes (IV). As propostas de modelo biomédico (I e II) são incompatíveis com a promoção de saúde."
+            },
+            {
+                theme: "Simulado",
+                question: "Situação: casal recém-divorciado não consegue entrar em acordo com relação à guarda dos filhos, um menino de 5 anos e uma menina de 3 anos. A mãe quer permanecer com os dois filhos com visitas e fins de semana alternados com o pai, mas este quer a guarda das crianças, com o mesmo sistema de visitas e fins de semana alternados, pois julga a mãe negligente com relação às crianças. Esta acredita que isto se deva ao ressentimento dele por ela ter solicitado a separação. Várias conversas foram tentadas e não foi possível chegar a um acordo. O juiz solicita a intervenção de um psicólogo.<br><br>O psicodiagnóstico que incluísse entrevistas e métodos projetivos poderia ser mais útil, neste caso, para",
+                options: [
+                    "traçar um perfil de personalidade da mãe das crianças que permitisse confirmar ou descartar sua negligência.",
+                    "avaliar a capacidade dos pais de lidar com fatores de sobrecarga emocional.",
+                    "traçar um perfil de personalidade do pai mostrando a possibilidade ou o impedimento para cuidar de crianças.",
+                    "definir presença de transtornos depressivos, associados aos comportamentos descritos.",
+                    "relacionar a influência de distúrbios do pensamento sobre a percepção da realidade."
+                ],
+                answer: 1,
+                explanation: "A avaliação psicodiagnóstica é útil para verificar a capacidade dos pais de lidar com sobrecarga emocional no contexto de disputa de guarda, mais do que para traçar perfis de personalidade ou diagnosticar transtornos específicos."
+            },
+            {
+                theme: "Simulado",
+                question: "As estratégias grupais têm sido amplamente utilizadas na prática profissional do psicólogo nas mais variadas áreas e contextos de atuação (educação, saúde e trabalho), nem sempre acompanhadas de uma teoria que sustente a prática. São condições indispensáveis para o trabalho grupal:",
+                options: [
+                    "a avaliação da compatibilidade entre as metas e a estratégia utilizada, independentemente do contexto.",
+                    "a avaliação da compatibilidade entre as metas, a estratégia utilizada e as condições de sua utilização, independentemente do contexto.",
+                    "a análise do contexto, a estratégia utilizada e a necessidade dos coordenadores.",
+                    "a verificação da compatibilidade entre os objetivos da estratégia utilizada, as necessidades dos participantes do grupo e as condições do contexto no qual ela está ocorrendo.",
+                    "a verificação da compatibilidade entre os objetivos da estratégia utilizada, as necessidades dos coordenadores do grupo e as condições do contexto no qual ela está ocorrendo."
+                ],
+                answer: 3,
+                explanation: "O trabalho grupal eficaz requer compatibilidade entre objetivos da estratégia, necessidades dos participantes e condições contextuais, sendo essencial adaptar a intervenção às características do grupo e do ambiente."
+            }
+        ];
+
+        // Variáveis globais do quiz
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let score = 0;
+        let quizStarted = false;
+
+        // Elementos DOM
+        const questionContainer = document.getElementById('question-container');
+        const resultContainer = document.getElementById('result-container');
+        const progressBar = document.getElementById('progress-bar');
+        const currentQuestionSpan = document.getElementById('current-question');
+        const totalQuestionsSpan = document.getElementById('total-questions');
+        const questionTheme = document.getElementById('question-theme');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitleText = document.getElementById('feedback-title-text');
+        const feedbackText = document.getElementById('feedback-text');
+        const prevButton = document.getElementById('prev-button');
+        const nextButton = document.getElementById('next-button');
+        const finalScore = document.getElementById('final-score');
+        const correctAnswersSpan = document.getElementById('correct-answers');
+        const incorrectAnswersSpan = document.getElementById('incorrect-answers');
+        const percentageSpan = document.getElementById('percentage');
+        const scoreText = document.getElementById('score-text');
+        const restartButton = document.getElementById('restart-button');
+        const downloadPdfButton = document.getElementById('download-pdf');
+
+        // Função para embaralhar um array (Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Distribuir proporcionalmente as respostas corretas
+        function redistributeAnswers() {
+            const questionsCopy = JSON.parse(JSON.stringify(originalQuestions));
+            const answerCount = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+            const targetCount = Math.floor(questionsCopy.length / 5);
+            
+            // Embaralhar as questões
+            shuffleArray(questionsCopy);
+            
+            // Redistribuir as respostas corretas
+            questionsCopy.forEach((question, index) => {
+                // Embaralhar as opções
+                const originalAnswer = question.options[question.answer];
+                shuffleArray(question.options);
+                
+                // Encontrar o novo índice da resposta correta
+                const newAnswer = question.options.indexOf(originalAnswer);
+                question.answer = newAnswer;
+                
+                // Atualizar contagem
+                const letter = String.fromCharCode(65 + newAnswer);
+                answerCount[letter]++;
+            });
+            
+            return questionsCopy;
+        }
+
+        // Inicializar o quiz
+        function initQuiz() {
+            currentQuestions = redistributeAnswers();
+            totalQuestionsSpan.textContent = currentQuestions.length;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            currentQuestionIndex = 0;
+            loadQuestion();
+            updateNavigation();
+            quizStarted = true;
+        }
+
+        // Carregar pergunta atual
+        function loadQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+            
+            currentQuestionSpan.textContent = currentQuestionIndex + 1;
+            questionTheme.textContent = question.theme;
+            questionText.innerHTML = question.question;
+            
+            // Limpar container de opções
+            optionsContainer.innerHTML = '';
+            
+            // Criar opções
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.innerHTML = `
+                    <span class="option-letter">${String.fromCharCode(65 + index)}</span>
+                    ${option}
+                `;
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                
+                // Marcar opção selecionada
+                if (userAnswers[currentQuestionIndex] === index) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Esconder feedback
+            feedbackContainer.style.display = 'none';
+            
+            // Atualizar barra de progresso
+            const progress = ((currentQuestionIndex + 1) / currentQuestions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Selecionar opção
+        function selectOption(selectedIndex) {
+            userAnswers[currentQuestionIndex] = selectedIndex;
+            
+            // Remover seleção anterior
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Marcar opção selecionada
+            document.querySelectorAll('.option')[selectedIndex].classList.add('selected');
+            
+            // Mostrar feedback
+            showFeedback(selectedIndex);
+            
+            // Habilitar botão próximo
+            nextButton.disabled = false;
+        }
+
+        // Mostrar feedback
+        function showFeedback(selectedIndex) {
+            const question = currentQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === question.answer;
+            
+            if (isCorrect) {
+                feedbackTitle.className = 'feedback-title correct';
+                feedbackIcon.className = 'feedback-icon fas fa-check-circle';
+                feedbackTitleText.textContent = 'Resposta Correta!';
+            } else {
+                feedbackTitle.className = 'feedback-title incorrect';
+                feedbackIcon.className = 'feedback-icon fas fa-times-circle';
+                feedbackTitleText.textContent = 'Resposta Incorreta';
+            }
+            
+            feedbackText.innerHTML = question.explanation;
+            feedbackContainer.style.display = 'block';
+            
+            // Marcar opções corretas e incorretas
+            document.querySelectorAll('.option').forEach((option, index) => {
+                if (index === question.answer) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex && !isCorrect) {
+                    option.classList.add('incorrect');
+                }
+            });
+        }
+
+        // Atualizar navegação
+        function updateNavigation() {
+            prevButton.disabled = currentQuestionIndex === 0;
+            
+            if (currentQuestionIndex === currentQuestions.length - 1) {
+                nextButton.innerHTML = '<i class="fas fa-flag-checkered"></i> Finalizar';
+            } else {
+                nextButton.innerHTML = 'Próxima <i class="fas fa-arrow-right"></i>';
+            }
+            
+            nextButton.disabled = userAnswers[currentQuestionIndex] === null;
+        }
+
+        // Próxima pergunta
+        function nextQuestion() {
+            if (currentQuestionIndex < currentQuestions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+                updateNavigation();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        // Pergunta anterior
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+                updateNavigation();
+            }
+        }
+
+        // Finalizar quiz
+        function finishQuiz() {
+            // Calcular pontuação
+            score = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === currentQuestions[index].answer) {
+                    score++;
+                }
+            });
+            
+            // Mostrar resultados
+            showResults();
+        }
+
+        // Mostrar resultados
+        function showResults() {
+            questionContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+            
+            const percentage = Math.round((score / currentQuestions.length) * 100);
+            const incorrectAnswers = currentQuestions.length - score;
+            
+            finalScore.textContent = score;
+            correctAnswersSpan.textContent = score;
+            incorrectAnswersSpan.textContent = incorrectAnswers;
+            percentageSpan.textContent = `${percentage}%`;
+            
+            // Texto personalizado baseado na pontuação
+            let message = '';
+            if (percentage >= 90) {
+                message = 'Excelente! Você demonstra domínio excepcional dos conceitos de psicologia. Parabéns pelo seu conhecimento aprofundado!';
+            } else if (percentage >= 80) {
+                message = 'Muito bom! Você tem um sólido conhecimento em psicologia. Continue estudando para aprimorar ainda mais seus conhecimentos.';
+            } else if (percentage >= 70) {
+                message = 'Bom desempenho! Você possui uma base sólida, mas há espaço para aprofundar alguns conceitos específicos.';
+            } else if (percentage >= 60) {
+                message = 'Desempenho satisfatório. Recomenda-se revisar os temas abordados para fortalecer sua base teórica.';
+            } else {
+                message = 'É importante dedicar mais tempo ao estudo dos conceitos fundamentais da psicologia. Continue se esforçando!';
+            }
+            
+            scoreText.textContent = message;
+        }
+
+        // Reiniciar quiz
+        function restartQuiz() {
+            // Embaralhar novamente as questões e respostas
+            currentQuestions = redistributeAnswers();
+            currentQuestionIndex = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            score = 0;
+            
+            questionContainer.style.display = 'block';
+            resultContainer.style.display = 'none';
+            
+            loadQuestion();
+            updateNavigation();
+        }
+
+        // Gerar PDF
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Configurações do PDF
+            doc.setFontSize(18);
+            doc.text('Relatório do Quiz de Psicologia', 105, 15, null, null, 'center');
+            
+            doc.setFontSize(14);
+            doc.text(`Pontuação Final: ${score}/${currentQuestions.length}`, 20, 30);
+            doc.text(`Percentual de Acertos: ${Math.round((score / currentQuestions.length) * 100)}%`, 20, 40);
+            
+            doc.setFontSize(12);
+            doc.text('Resumo das Respostas:', 20, 55);
+            
+            let yPosition = 65;
+            currentQuestions.forEach((question, index) => {
+                if (yPosition > 280) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === question.answer;
+                const userAnswerText = userAnswer !== null ? 
+                    `Sua resposta: ${String.fromCharCode(65 + userAnswer)}` : 
+                    'Não respondida';
+                const status = isCorrect ? 'Correta' : 'Incorreta';
+                const color = isCorrect ? [0, 128, 0] : [255, 0, 0];
+                
+                doc.setTextColor(0, 0, 0);
+                doc.text(`Questão ${index + 1}: ${question.theme}`, 20, yPosition);
+                doc.setTextColor(...color);
+                doc.text(`Status: ${status}`, 180, yPosition);
+                
+                yPosition += 5;
+                doc.setTextColor(0, 0, 0);
+                doc.text(userAnswerText, 20, yPosition);
+                
+                yPosition += 10;
+            });
+            
+            doc.save('relatorio-quiz-psicologia.pdf');
+        }
+
+        // Event listeners
+        nextButton.addEventListener('click', nextQuestion);
+        prevButton.addEventListener('click', prevQuestion);
+        restartButton.addEventListener('click', restartQuiz);
+        downloadPdfButton.addEventListener('click', generatePDF);
+
+        // Inicializar o quiz quando a página carregar
+        document.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>
